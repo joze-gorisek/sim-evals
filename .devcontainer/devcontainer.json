@@ -1,0 +1,63 @@
+// Dev container for sim-evals: Ubuntu 24.04 + Isaac Sim 6.2 / Isaac Lab 3.0 from pip (uv).
+// Host requirements: NVIDIA driver + NVIDIA Container Toolkit.
+// For the Isaac Sim GUI (non-headless) run `xhost +local:` on the host first.
+{
+  "name": "sim-evals (Isaac Sim 6.2)",
+  "build": {
+    "dockerfile": "../Dockerfile",
+    "context": "..",
+    "args": {
+      "UBUNTU_VERSION": "24.04",
+      "PYTHON_VERSION": "3.12"
+    }
+  },
+
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind",
+  "workspaceFolder": "/workspace",
+  "remoteUser": "ubuntu",
+
+  "runArgs": [
+    "--gpus=all",
+    // policy server on the host's localhost:8000 is reachable as localhost
+    "--network=host",
+    "--shm-size=8g"
+  ],
+
+  "containerEnv": {
+    // Setting this accepts the NVIDIA Omniverse EULA on your behalf (Isaac Sim asks on first start otherwise).
+    "OMNI_KIT_ACCEPT_EULA": "YES",
+    "DISPLAY": "${localEnv:DISPLAY}",
+    // hybrid-graphics laptop: render GUI windows on the NVIDIA GPU, not the Intel iGPU
+    "__NV_PRIME_RENDER_OFFLOAD": "1",
+    "__GLX_VENDOR_LIBRARY_NAME": "nvidia",
+    "__VK_LAYER_NV_optimus": "NVIDIA_only"
+  },
+
+  "mounts": [
+    // project venv (~17 GB), kept across container rebuilds
+    "source=sim-evals-venv,target=/opt/venv,type=volume",
+    // share the host's uv cache, so wheels already downloaded on the host are reused
+    "source=${localEnv:HOME}/.cache/uv,target=/home/ubuntu/.cache/uv,type=bind",
+    // Omniverse Kit shader/texture caches and logs, so later startups are fast
+    "source=sim-evals-ov-cache,target=/home/ubuntu/.cache/ov,type=volume",
+    "source=sim-evals-ov-data,target=/home/ubuntu/.local/share/ov,type=volume",
+    "source=sim-evals-nv-omniverse,target=/home/ubuntu/.nvidia-omniverse,type=volume",
+    // X11 socket for the GUI (XWayland on Wayland hosts)
+    "source=/tmp/.X11-unix,target=/tmp/.X11-unix,type=bind"
+  ],
+
+  "postCreateCommand": "uv sync && (test -d assets || echo 'assets/ missing: run  uvx hf download owhan/DROID-sim-environments --repo-type dataset --local-dir assets')",
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "detachhead.basedpyright"
+      ],
+      "settings": {
+        "python.defaultInterpreterPath": "/opt/venv/bin/python",
+        "python.terminal.activateEnvironment": true
+      }
+    }
+  }
+}

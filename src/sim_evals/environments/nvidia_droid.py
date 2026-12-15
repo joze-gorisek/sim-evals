@@ -34,7 +34,7 @@ NVIDIA_DROID = ArticulationCfg(
         ),
         init_state=ArticulationCfg.InitialStateCfg(
             pos=(0, 0, 0),
-            rot=(1, 0, 0, 0),
+            rot=(0, 0, 0, 1),  # identity, (x, y, z, w) as of Isaac Lab 3.0
             joint_pos={
                 "panda_joint1": 0.0,
                 "panda_joint2": -1 / 5 * np.pi,
@@ -53,15 +53,13 @@ NVIDIA_DROID = ArticulationCfg(
         actuators={
             "panda_shoulder": ImplicitActuatorCfg(
                 joint_names_expr=["panda_joint[1-4]"],
-                effort_limit=87.0,
-                velocity_limit=2.175,
+                joint_effort_limit=87.0,
                 stiffness=400.0,
                 damping=80.0,
             ),
             "panda_forearm": ImplicitActuatorCfg(
                 joint_names_expr=["panda_joint[5-7]"],
-                effort_limit=12.0,
-                velocity_limit=2.61,
+                joint_effort_limit=12.0,
                 stiffness=400.0,
                 damping=80.0,
             ),
@@ -69,7 +67,6 @@ NVIDIA_DROID = ArticulationCfg(
                 joint_names_expr=["finger_joint"],
                 stiffness=None,
                 damping=None,
-                velocity_limit=1.0,
             ),
         },
     )

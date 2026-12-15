@@ -43,6 +43,9 @@ def main(
     args_cli, _ = parser.parse_known_args()
     args_cli.enable_cameras = True
     args_cli.headless = headless
+    # Isaac Lab 3.0 only opens a window when the Kit visualizer is requested
+    if not headless:
+        args_cli.visualizer = ["kit"]
     app_launcher = AppLauncher(args_cli)
     simulation_app = app_launcher.app
 

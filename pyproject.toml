@@ -3,27 +3,38 @@ name = "sim-evals"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.12,<3.13"
 dependencies = [
   "pip>=25.0",
   "mediapy>=1.2.4",
   "openpi-client",
-  "isaaclab[all,isaacsim]==2.2.0",
+  # Isaac Lab 3.0.0 pairs with Isaac Sim 6.2.0.0 (its [isaacsim] extra pins isaacsim[all,extscache]==6.2.0.0)
+  "isaaclab[isaacsim]==3.0.0",
+  # listed directly so the CUDA index in [tool.uv.sources] applies (isaaclab pins these versions)
+  "torch==2.11.0",
+  "torchvision==0.26.0",
+  # required by isaacsim-core 6.2.0.0; this exact build only exists on pypi.nvidia.com
+  "opencv-python-headless-noffmpeg==4.14.0.94rc3",
   "tyro>=0.9.17",
   "websockets>=16.0",
 ]
 
 [tool.uv]
 override-dependencies = [
-  "websockets>=16.0"
+  "websockets>=16.0",
+  # openpi-client pins numpy<2, Isaac Lab 3.0 needs numpy>=2
+  "numpy>=2",
+  # isaacsim-kernel 6.2.0.0 pins urllib3==2.7.0, isaaclab 3.0.0 needs urllib3>=2.8.0
+  "urllib3>=2.8.0",
 ]
 
 [tool.uv.sources]
 torch = [
-  { index = "pytorch-cu118", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
+  { index = "pytorch-cu130", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
 ]
-torchvision = {index = "pytorch-cu118", marker = "sys_platform == 'linux' or sys_platform == 'win32'"}
+torchvision = {index = "pytorch-cu130", marker = "sys_platform == 'linux' or sys_platform == 'win32'"}
 isaacsim = { index = "isaac" }
+opencv-python-headless-noffmpeg = { index = "isaac" }
 real2simeval = { workspace = true }
 openpi-client = { git = "https://github.com/Physical-Intelligence/openpi.git", subdirectory = "packages/openpi-client" }
 
@@ -34,8 +45,8 @@ explicit = true
 
 
 [[tool.uv.index]]
-name = "pytorch-cu118"
-url = "https://download.pytorch.org/whl/cu118"
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
 explicit = true
 
 [tool.basedpyright]
@@ -49,3 +60,6 @@ typeCheckingMode = "standard"
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
+
+[tool.uv.extra-build-dependencies]
+flatdict = ["setuptools<81"]

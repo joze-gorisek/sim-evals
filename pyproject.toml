@@ -6,7 +6,7 @@ readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
   "pip>=25.0",
-  "mediapy>=1.2.4",
+  "mediapy>=1.2.7",
   "openpi-client",
   # Isaac Lab 3.0.0 pairs with Isaac Sim 6.2.0.0 (its [isaacsim] extra pins isaacsim[all,extscache]==6.2.0.0)
   "isaaclab[isaacsim]==3.0.0",

@@ -47,6 +47,7 @@
   ],
 
   "postCreateCommand": "uv sync && (test -d assets || echo 'assets/ missing: run  uvx hf download owhan/DROID-sim-environments --repo-type dataset --local-dir assets')",
+  "initializeCommand": "mkdir -p ${localEnv:HOME}/.cache/uv",
 
   "customizations": {
     "vscode": {

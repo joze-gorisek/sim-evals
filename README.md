@@ -28,25 +28,21 @@ Clone the repo
 git clone --recurse-submodules git@github.com:arhanjain/sim-evals.git
 cd sim-evals
 ```
-
-Install uv (see: https://github.com/astral-sh/uv#installation)
-
-For example (Linux/macOS):
-```bash
-curl -LsSf https://astral.sh/uv/install.sh | sh
-```
-
-Create and activate virtual environment
-```bash
-uv sync
-source .venv/bin/activate
-```
+Reopen in devcontainer and build. The first build takes some time.
 
 ## Quick Start
 
 First, make sure you download the simulation assets into the root of this directory
 ```bash
 uvx hf download owhan/DROID-sim-environments --repo-type dataset --local-dir assets
+```
+
+Clone openpi policy server with:
+```bash
+git clone --recurse-submodules https://github.com/Physical-Intelligence/openpi.git
+cd openpi
+GIT_LFS_SKIP_SMUDGE=1 uv sync
+GIT_LFS_SKIP_SMUDGE=1 uv pip install -e .
 ```
 
 Then, in a separate terminal, launch the policy server on `localhost:8000`. 
@@ -56,7 +52,7 @@ checkout [openpi](https://github.com/Physical-Intelligence/openpi) and use the `
 XLA_PYTHON_CLIENT_MEM_FRACTION=0.5 uv run scripts/serve_policy.py policy:checkpoint --policy.config=pi05_droid_jointpos_polaris --policy.dir=gs://openpi-assets/checkpoints/pi05_droid_jointpos
 ```
 
-**Note**: We set `XLA_PYTHON_CLIENT_MEM_FRACTION=0.5` to avoid JAX hogging all the GPU memory (incase Isaac Sim is using the same GPU).
+**Note**: We set `XLA_PYTHON_CLIENT_MEM_FRACTION=0.5` to avoid JAX hogging all the GPU memory (incase Isaac Sim is using the same GPU). On RTX5090 we used XLA_PYTHON_CLIENT_MEM_FRACTION=0.35
 
 Finally, run the evaluation script:
 ```bash
